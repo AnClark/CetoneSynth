@@ -410,8 +410,8 @@ int main(int argc, char* argv[])
     const std::string outputPath  = argv[2];
 
     // ---- scan -------------------------------------------------------
-    fprintf(stdout, "* Preset directory  : %s\n", presetDir.c_str());
-    fprintf(stdout, "* Output header file: %s\n\n", outputPath.c_str());
+    fprintf(stderr, "* Preset directory  : %s\n", presetDir.c_str());
+    fprintf(stderr, "* Output header file: %s\n\n", outputPath.c_str());
 
     std::vector<std::string> files = scanPresetFiles(presetDir);
 
@@ -420,7 +420,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    fprintf(stdout, "* Found %zu .csynth file(s). Reading presets:\n", files.size());
+    fprintf(stderr, "* Found %zu .csynth file(s). Reading presets:\n", files.size());
 
     // ---- parse -------------------------------------------------------
     std::vector<SynthProgram> presets;
@@ -436,24 +436,24 @@ int main(int argc, char* argv[])
 
         std::string jsonText = readFile(path);
         if (jsonText.empty()) {
-            fprintf(stdout, "    - [FAIL] %-40s  (cannot read file)\n", displayName.c_str());
+            fprintf(stderr, "    - [FAIL] %-40s  (cannot read file)\n", displayName.c_str());
             ++failCount;
             continue;
         }
 
         SynthProgram prog{};
         if (!parsePresetFromJSON(jsonText, prog)) {
-            fprintf(stdout, "    - [FAIL] %-40s  (invalid preset format)\n", displayName.c_str());
+            fprintf(stderr, "    - [FAIL] %-40s  (invalid preset format)\n", displayName.c_str());
             ++failCount;
             continue;
         }
 
-        fprintf(stdout, "    - [ OK ] %-40s  \"%s\"\n", displayName.c_str(), prog.Name);
+        fprintf(stderr, "    - [ OK ] %-40s  \"%s\"\n", displayName.c_str(), prog.Name);
         presets.push_back(prog);
     }
 
     // ---- summary ----------------------------------------------------
-    fprintf(stdout, "\n* Result: %zu succeeded, %d failed.\n\n",
+    fprintf(stderr, "\n* Result: %zu succeeded, %d failed.\n\n",
             presets.size(), failCount);
 
     if (presets.empty()) {
@@ -506,6 +506,6 @@ int main(int argc, char* argv[])
     out << "};\n";
     out.close();
 
-    fprintf(stdout, "* Header written to: %s  (%zu preset(s))\n", outputPath.c_str(), presets.size());
+    fprintf(stderr, "* Header written to: %s  (%zu preset(s))\n", outputPath.c_str(), presets.size());
     return 0;
 }
