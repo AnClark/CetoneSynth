@@ -16,6 +16,7 @@ configure_file (cmake/metadata.h.in ${PROJECT_BINARY_DIR}/metadata.gen.h @ONLY)
 
 # Options for Cetone build
 option (CETONE_ENABLE_POLYPHONY "Enable polyphonic features of Cetone synthesizer" ON)
+option (CETONE_INCLUDE_FACTORY_PRESETS "Include factory presets in the plugin binary (may increase binary size)" OFF)
 
 option (CETONE_BUILD_JACK_STANDALONE "Build JACK standalone format" OFF)
 if (CETONE_BUILD_JACK_STANDALONE)
