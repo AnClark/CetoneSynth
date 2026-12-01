@@ -1,0 +1,128 @@
+{
+  "formatVersion": "1.0.0",
+  "presetType": "singlePreset",
+  "name": "Glide Solo Lead",
+  "volume": 1.6,
+  "panning": 0.5,
+  "coarse": 0,
+  "fine": 0,
+  "cutoff": 0.35,
+  "resonance": 0.2,
+  "filterType": 7,
+  "filterMode": 0,
+  "portaMode": true,
+  "portaSpeed": 0.25,
+  "arpMode": -1,
+  "arpSpeed": 20,
+  "arpPoly": false,
+  "env1Attack": 0.01,
+  "env1Hold": 0.0,
+  "env1Decay": 0.5,
+  "env1Sustain": 0.7,
+  "env1Release": 0.3,
+  "env2Attack": 0.0,
+  "env2Hold": 0.0,
+  "env2Decay": 0.0,
+  "env2Sustain": 0.0,
+  "env2Release": 0.0,
+  "env3Attack": 0.0,
+  "env3Hold": 0.0,
+  "env3Decay": 0.0,
+  "env3Sustain": 0.0,
+  "env3Release": 0.0,
+  "lfo1Speed": 6.0,
+  "lfo1Wave": 3,
+  "lfo1Pw": 32768,
+  "lfo1Trigger": false,
+  "lfo2Speed": 0.05,
+  "lfo2Wave": 3,
+  "lfo2Pw": 32768,
+  "lfo2Trigger": false,
+  "voices": [
+    {
+      "volume": 1.0,
+      "coarse": 0,
+      "fine": 0,
+      "wave": 0,
+      "pw": 32768,
+      "ring": false,
+      "sync": false
+    },
+    {
+      "volume": 0.5,
+      "coarse": 12,
+      "fine": 0,
+      "wave": 1,
+      "pw": 32768,
+      "ring": false,
+      "sync": false
+    },
+    {
+      "volume": 0.0,
+      "coarse": 0,
+      "fine": 0,
+      "wave": 0,
+      "pw": 32768,
+      "ring": false,
+      "sync": false
+    }
+  ],
+  "hfo": {
+    "coarse": 0,
+    "fine": 0,
+    "wave": 0,
+    "pw": 32768
+  },
+  "modulations": [
+    {
+      "source": 5,
+      "destination": 12,
+      "amount": 6.0,
+      "multiplicator": 100.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    },
+    {
+      "source": 0,
+      "destination": 0,
+      "amount": 0.0,
+      "multiplicator": 1.0
+    }
+  ],
+  "envMod": 0.0,
+  "maxPolyphony": 1
+}
