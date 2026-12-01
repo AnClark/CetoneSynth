@@ -16,6 +16,7 @@ configure_file (cmake/metadata.h.in ${PROJECT_BINARY_DIR}/metadata.gen.h @ONLY)
 
 # Options for Cetone build
 option (CETONE_ENABLE_POLYPHONY "Enable polyphonic features of Cetone synthesizer" ON)
+option (CETONE_INCLUDE_FACTORY_PRESETS "Include factory presets in the plugin binary (may increase binary size)" OFF)
 
 option (CETONE_BUILD_JACK_STANDALONE "Build JACK standalone format" OFF)
 if (CETONE_BUILD_JACK_STANDALONE)
@@ -106,27 +107,7 @@ endif ()
 
 # Include factory presets converter utility if enabled
 if (CETONE_INCLUDE_FACTORY_PRESETS)
-    set (FACTORY_PRESET_DIR ${PROJECT_SOURCE_DIR}/presets/factory)
-    set (FACTORY_PRESET_HEADER_FILE ${PROJECT_BINARY_DIR}/factory_presets.h)
-
-    target_compile_definitions (${PROJECT_NAME}-ui PRIVATE INCLUDE_FACTORY_PRESETS)
-    target_include_directories (${PROJECT_NAME}-ui PRIVATE ${PROJECT_BINARY_DIR})  # Include directory for generated header
-
-    # Build utility to convert .csynth preset files to C++ header with factory presets
-    add_subdirectory (utils)
-
-    # Generate factory presets header at build time
-    add_custom_command (
-        OUTPUT ${FACTORY_PRESET_HEADER_FILE}
-        COMMAND factory_patch_converter ${FACTORY_PRESET_DIR} ${FACTORY_PRESET_HEADER_FILE}
-        DEPENDS factory_patch_converter
-        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
-        COMMENT "Generating factory presets header from .csynth files..."
-    )
-    add_custom_target (generate_factory_presets ALL
-        DEPENDS ${FACTORY_PRESET_HEADER_FILE}
-    )
-    add_dependencies (${PROJECT_NAME}-ui generate_factory_presets)
+	include (cmake/FactoryPresets.cmake)
 endif ()
 
 # CPack stuff
