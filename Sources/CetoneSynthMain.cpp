@@ -297,7 +297,8 @@ void CCetoneSynth::SynthProcess(float **inputs, float **outputs, VstInt32 sample
 		if (monoArpActive)
 		{
 			// Check if arpeggiator position needs to wrap
-			if (this->ArpPos >= this->C64Arps[this->ArpMode][15])
+			// (both bounds: a negative position would index C64Arps out of bounds)
+			if (this->ArpPos < 0 || this->ArpPos >= this->C64Arps[this->ArpMode][15])
 				this->ArpPos = 0;
 
 			// Get current arpeggio offset in semitones
@@ -316,9 +317,8 @@ void CCetoneSynth::SynthProcess(float **inputs, float **outputs, VstInt32 sample
 		float output = 0.f;
 		int activeCount = 0;
 
-		// Determine which note to render in mono arpeggiator mode
+		// Determine which note follows the live arp sequence in mono arpeggiator mode
 		int arpNote = this->CurrentNote;
-		bool monoArpNoteCheck = monoArpActive && (this->CurrentNote != -1);
 
 		for (int v = 0; v < this->maxPolyphony; v++)
 		{
@@ -334,11 +334,14 @@ void CCetoneSynth::SynthProcess(float **inputs, float **outputs, VstInt32 sample
 				}
 				else if (monoArpActive)
 				{
-					// Monophonic arpeggiator: only CurrentNote voice gets the offset
+					// Monophonic arpeggiator: only the CurrentNote voice follows
+					// the live arp sequence. Other voices (releasing leftovers)
+					// must still be rendered with their last offset so their
+					// envelopes fade out naturally (pitch continuity, no jumps).
 					if (this->Voices[v]->GetNote() == arpNote)
 						voiceArpOffset = arpOffset;
 					else
-						continue;  // Skip other voices in mono arp mode
+						voiceArpOffset = this->Voices[v]->GetLastArpOffset();
 				}
 
 				float voiceOutput = this->Voices[v]->Render(
@@ -675,7 +678,8 @@ void CCetoneSynth::SynthProcess(float **inputs, float **outputs, VstInt32 sample
 
 			if(this->ArpMode != -1)
 			{
-				if(this->ArpPos >= this->C64Arps[this->ArpMode][15])
+				// (both bounds: a negative position would index C64Arps out of bounds)
+				if(this->ArpPos < 0 || this->ArpPos >= this->C64Arps[this->ArpMode][15])
 					this->ArpPos = 0;
 
 				m_coarse += this->C64Arps[this->ArpMode][this->ArpPos];
@@ -901,8 +905,53 @@ void CCetoneSynth::HandleMidi(int p0, int p1, int p2)
 void CCetoneSynth::NoteOn(int note, int vel)
 {
 #ifdef ENABLE_POLYPHONY
-	// Allocate a voice for this note
-	int voiceIndex = this->AllocateVoice(note);
+	// In monophonic arpeggiator mode, use strict monophonic allocation:
+	// reuse (retrigger) the sounding voice instead of allocating a new one.
+	// This mirrors the polyphony=1 behavior: the envelope retrigger continues
+	// from its current level and the oscillator phase stays continuous, so no
+	// amplitude step (click/pop) is produced. Other sounding voices are released
+	// gracefully instead of being hard-cut in the render loop.
+	int voiceIndex = -1;
+	const bool monoArpActive = (this->ArpMode != -1) && !this->ArpPoly;
+
+	if (monoArpActive)
+	{
+		// Prefer the voice that is already playing the current note
+		if (this->CurrentNote != -1)
+		{
+			int current = this->FindVoiceByNote(this->CurrentNote);
+			if (current >= 0 && current < this->maxPolyphony)
+				voiceIndex = current;
+		}
+
+		// Otherwise reuse any still-active voice (e.g. a releasing leftover)
+		if (voiceIndex < 0)
+		{
+			for (int i = 0; i < this->maxPolyphony; i++)
+			{
+				if (this->Voices[i]->IsActive())
+				{
+					voiceIndex = i;
+					break;
+				}
+			}
+		}
+
+		// Release any other sounding voices gracefully (natural release,
+		// never an abrupt cut)
+		if (voiceIndex >= 0)
+		{
+			for (int i = 0; i < this->maxPolyphony; i++)
+			{
+				if (i != voiceIndex && this->Voices[i]->IsActive())
+					this->Voices[i]->NoteOff();
+			}
+		}
+	}
+
+	if (voiceIndex < 0)
+		voiceIndex = this->AllocateVoice(note);
+
 	if (voiceIndex < 0)
 		return; // Failed to allocate (shouldn't happen)
 
@@ -949,6 +998,13 @@ void CCetoneSynth::NoteOn(int note, int vel)
 	if (this->ArpPoly && this->ArpMode != -1)
 	{
 		this->Voices[voiceIndex]->InitArpeggiator(this->ArpDelay);
+	}
+	else if (this->ArpMode != -1)
+	{
+		// Monophonic arpeggiator: restart the pattern on each new note,
+		// mirroring InitArpeggiator() above so both paths behave consistently.
+		this->ArpPos = 0;
+		this->ArpCounter = this->ArpDelay;
 	}
 
 	// Increment age for all other active voices (for voice stealing)
@@ -1168,7 +1224,10 @@ void CCetoneSynth::SetFilterMode(int mode)
 void CCetoneSynth::SetArpSpeed(int ms)
 {
 	float sec = (float)ms / 1000.f;
-	this->ArpDelay = (int)(sec * this->SampleRate + 0.5f);
+	// Clamp to at least 1 sample: with a 0 delay the arp position would advance
+	// on every sample, turning the output into per-sample pitch jumps (noise).
+	int delay = (int)(sec * this->SampleRate + 0.5f);
+	this->ArpDelay = (delay < 1) ? 1 : delay;
 }
 
 void CCetoneSynth::SetPortaSpeed(float speed)

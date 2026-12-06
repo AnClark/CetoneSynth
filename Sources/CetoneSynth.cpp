@@ -273,6 +273,13 @@ void CCetoneSynth::InitParameters()
 	this->CurrentNote = -1;
 	this->CurrentVelocity = 0;
 	this->FilterCounter = 0;
+
+	// Mono arpeggiator sequencer state (ArpDelay is set by ReadProgram() above).
+	// Must be initialized deterministically: these are raw ints, and the arp would
+	// otherwise read heap garbage (out-of-bounds C64Arps reads -> bogus pitch,
+	// or a counter that never expires -> frozen arp).
+	this->ArpPos = 0;
+	this->ArpCounter = 0;
 }
 
 void CCetoneSynth::InitFreqTable()
