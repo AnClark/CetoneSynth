@@ -185,7 +185,7 @@ CCetoneUI::CCetoneUI()
     _createHiddenButton(fBtnMod1Dest, pMod1Dest, Size<uint>(45, 10 + 2), Point<int>(10 + 48, 528 + 2));
     _createHiddenButton(fBtnMod2Dest, pMod2Dest, Size<uint>(45, 10 + 2), Point<int>(210 + 48, 528 + 2));
     _createHiddenButton(fBtnMod3Dest, pMod3Dest, Size<uint>(45, 10 + 2), Point<int>(430 + 48, 528 + 2));
-    _createHiddenButton(fBtnMod4Dest, pMod4Dest, Size<uint>(45, 10 + 2), Point<int>(650 + 48, 528 + 2));
+    _createHiddenButton(fBtnMod4Dest, pMod4Dest, Size<uint>(45, 10 + 2), Point<int>(622 + 48, 528 + 2));
     _createHiddenButton(fBtnMod5Dest, pMod5Dest, Size<uint>(45, 10 + 2), Point<int>(10 + 48, 528 + 2 + 110));
     _createHiddenButton(fBtnMod6Dest, pMod6Dest, Size<uint>(45, 10 + 2), Point<int>(210 + 48, 528 + 2 + 110));
     _createHiddenButton(fBtnMod7Dest, pMod7Dest, Size<uint>(45, 10 + 2), Point<int>(418 + 48, 528 + 2 + 110));
