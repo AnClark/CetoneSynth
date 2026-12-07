@@ -300,7 +300,6 @@ private:
 	// Synthesizer functions	(CetoneSynthMain.cpp)
 
 	void				SynthProcess(float **inputs, float **outputs, VstInt32 sampleFrames, bool replace);
-	void				Run(float* left, float* right);
 	void				HandleMidi(int p0, int p1, int p2);
 
 	void				NoteOn(int note, int vel);

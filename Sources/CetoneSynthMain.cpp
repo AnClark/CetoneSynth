@@ -1107,10 +1107,6 @@ void CCetoneSynth::Panic()
 }
 #endif
 
-void CCetoneSynth::Run(float* left, float* right)
-{
-}
-
 void CCetoneSynth::TriggerFilterCounter()
 {
 	if(this->FilterCounter <= 0)
