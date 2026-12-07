@@ -292,7 +292,7 @@ void CCetoneSynth::SynthProcess(float **inputs, float **outputs, VstInt32 sample
 
 		// Process arpeggiator (mono mode only - shared across all voices)
 		int arpOffset = 0;  // Semitone offset from arpeggiator
-		bool monoArpActive = (this->ArpMode != -1) && !this->ArpPoly;
+		const bool monoArpActive = (this->ArpMode != -1) && !this->ArpPoly;
 		
 		if (monoArpActive)
 		{
@@ -817,7 +817,7 @@ VstInt32 CCetoneSynth::processEvents(const DISTRHO::MidiEvent* events, uint32_t 
 void CCetoneSynth::HandleMidi(int p0, int p1, int p2)
 {
 	bool btmp;
-	int status = p0 & 0xf0;
+	const int status = p0 & 0xf0;
 
 	switch (status)
 	{
@@ -956,13 +956,13 @@ void CCetoneSynth::NoteOn(int note, int vel)
 		return; // Failed to allocate (shouldn't happen)
 
 	// Calculate target pitch for new note
-	int targetPitch = (note + NOTE_OFFSET) * 100;
+	const int targetPitch = (note + NOTE_OFFSET) * 100;
 	
 	// Determine if we should use portamento
 	// Original behavior: portamento if there was a previous note (CurrentNote != -1)
 	// regardless of whether that note is still playing
-	bool usePorta = (this->PortaMode && (this->PortaSpeed != 0.f) && (this->CurrentNote != -1));
-	int fromPitch = usePorta ? this->CurrentPitch : targetPitch;
+	const bool usePorta = (this->PortaMode && (this->PortaSpeed != 0.f) && (this->CurrentNote != -1));
+	const int fromPitch = usePorta ? this->CurrentPitch : targetPitch;
 
 	// Update current note tracking (for portamento reference)
 	this->CurrentNote = note;
@@ -1015,7 +1015,7 @@ void CCetoneSynth::NoteOn(int note, int vel)
 	}
 #else
 	int tmp;
-	bool porta = (this->PortaMode && (this->PortaSpeed != 0.f) && (this->CurrentNote != -1)) ? true : false;
+	const bool porta = (this->PortaMode && (this->PortaSpeed != 0.f) && (this->CurrentNote != -1)) ? true : false;
 
 	this->CurrentNote		= note;
 	this->CurrentVelocity	= vel;
