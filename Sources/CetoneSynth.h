@@ -221,6 +221,7 @@ private:
 #ifdef ENABLE_POLYPHONY
 	bool				ArpPoly;		// Polyphonic arpeggiator mode
 #endif
+	bool				ArpReset;		// Reset arp position on each note-on
 
 	bool				PortaMode;
 	float				PortaSpeed;
