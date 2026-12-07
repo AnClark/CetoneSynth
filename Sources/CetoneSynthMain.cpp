@@ -1104,6 +1104,10 @@ void CCetoneSynth::Panic()
 	this->DoPorta = false;
 	this->CurrentPitch = 0;
 	this->PortaPitch = 0;
+
+	// Reset arpeggiator position
+	this->ArpPos = 0;
+	this->ArpCounter = 0;
 }
 #endif
 
