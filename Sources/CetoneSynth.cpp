@@ -198,6 +198,7 @@ void CCetoneSynth::InitParameters()
 #ifdef ENABLE_POLYPHONY
 	this->ArpPoly			=	false;
 #endif
+	this->ArpReset			=	true;
 
 	this->PortaMode			=	false;
 	this->PortaSpeed		=	0.1f;
@@ -485,6 +486,7 @@ void CCetoneSynth::ReadProgram(int prg)
 #ifdef ENABLE_POLYPHONY
 	this->ArpPoly		=	p->ArpPoly;
 #endif
+	this->ArpReset		=	p->ArpReset;
 
 	this->SetArpSpeed(this->ArpSpeed);
 
@@ -557,6 +559,7 @@ void CCetoneSynth::WriteProgram(int prg)
 #ifdef ENABLE_POLYPHONY
 	p->ArpPoly		=	this->ArpPoly;
 #endif
+	p->ArpReset		=	this->ArpReset;
 	
 	p->PortaMode	=	this->PortaMode;
 	p->PortaSpeed	=	this->PortaSpeed;

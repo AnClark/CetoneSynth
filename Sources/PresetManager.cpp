@@ -75,6 +75,7 @@ static const SynthProgram DefaultProgram = {
 #ifdef ENABLE_POLYPHONY
     false,  // ArpPoly
 #endif
+    true,   // ArpReset (reset arp position on each note)
 
     // Portamento
     false,  // PortaMode
@@ -154,6 +155,7 @@ void CPresetManager::loadProgram(const SynthProgram& program) {
 #ifdef ENABLE_POLYPHONY
     _triggerParamUpdate(pArpPoly, bool2val(program.ArpPoly));
 #endif
+    _triggerParamUpdate(pArpReset, bool2val(program.ArpReset));
 
     // Oscillators
     const int oscParams[3][7] = {
@@ -299,6 +301,7 @@ SynthProgram CPresetManager::captureCurrentParameters() const {
 #ifdef ENABLE_POLYPHONY
     snapshot.ArpPoly  = ui->fArpPoly;
 #endif
+    snapshot.ArpReset = ui->fArpReset;
 
     // Oscillators
     snapshot.Voice[0].Coarse = ui->_c_val2coarse(ui->fKnobOsc1Coarse->getValue());
@@ -453,6 +456,7 @@ String CPresetManager::serializeBankToJSON(const PresetBank& bank) const {
             p["arpPoly"]       = preset.ArpPoly;
             p["maxPolyphony"] = preset.MaxPolyphony;
 #endif
+            p["arpReset"]      = preset.ArpReset;
 
             // Oscillators
             for (int i = 0; i < 3; i++) {
@@ -587,6 +591,7 @@ bool CPresetManager::deserializeBankFromJSON(const String& jsonString,
             if (pj.contains("arpPoly"))      preset.ArpPoly      = pj["arpPoly"];
             if (pj.contains("maxPolyphony")) preset.MaxPolyphony = pj["maxPolyphony"];
 #endif
+            if (pj.contains("arpReset"))     preset.ArpReset     = pj["arpReset"];
 
             // Oscillators
             for (int i = 0; i < 3; i++) {
@@ -697,6 +702,7 @@ String CPresetManager::serializePresetToJSON(const SynthProgram& preset) const {
 #ifdef ENABLE_POLYPHONY
         j["arpPoly"] = preset.ArpPoly;
 #endif
+        j["arpReset"] = preset.ArpReset;
 
         // Envelopes [0]=Amp, [1]=Mod 1, [2]=Mod 2
         for (int i = 0; i < 3; i++) {
@@ -807,6 +813,7 @@ bool CPresetManager::deserializePresetFromJSON(const String& jsonString,
         }
 
         std::memset(&outPreset, 0, sizeof(SynthProgram));
+        outPreset.ArpReset = true; // Default: reset arp position per note
 
         // Name
         if (j.contains("name")) {
@@ -837,6 +844,7 @@ bool CPresetManager::deserializePresetFromJSON(const String& jsonString,
 #ifdef ENABLE_POLYPHONY
         if (j.contains("arpPoly")) outPreset.ArpPoly = j["arpPoly"];
 #endif
+        if (j.contains("arpReset")) outPreset.ArpReset = j["arpReset"];
 
         // Envelopes
         for (int i = 0; i < 3; i++) {
